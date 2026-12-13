@@ -377,7 +377,7 @@
 				{#if AppBskyFeedPost.isRecord(item.post.record)}
 					<Post
 						post={item.post}
-						isRepost={AppBskyFeedDefs.isReasonRepost(item.reason)}
+						repostProfile={AppBskyFeedDefs.isReasonRepost(item.reason) ? item.reason.by : undefined}
 						hasBottomBorder={true}
 						isClickable={true}
 						threadLine="none"

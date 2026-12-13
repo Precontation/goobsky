@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { Bot, Repeat2, Reply } from '@lucide/svelte';
 
-	import { AppBskyFeedDefs, type AppBskyRichtextFacet } from '@atproto/api';
+	import { AppBskyActorDefs, AppBskyFeedDefs, type AppBskyRichtextFacet } from '@atproto/api';
 	import { Button } from 'bits-ui';
 	import ToolTip from '../ui/ToolTip.svelte';
 	import PostContent from './PostContent.svelte';
@@ -11,7 +11,7 @@
 
 	let {
 		post,
-		isRepost,
+		repostProfile,
 		hasBottomBorder,
 		isClickable,
 		replyText,
@@ -19,7 +19,7 @@
 		isMainInThread = false
 	}: {
 		post: AppBskyFeedDefs.PostView;
-		isRepost: boolean;
+		repostProfile: AppBskyActorDefs.ProfileViewBasic | undefined; // If not a repost this is undefined
 		hasBottomBorder: boolean; // If this is false it's probably a quote post where you don't want a bottom border.
 		isClickable: boolean; // If this is true then it's most likely in the feed. If it's false then it probably is already on the post page
 		replyText: string | undefined; // Renders the reply text, or it's not a reply if undefined
@@ -94,10 +94,12 @@
 				</div>
 			{/if}
 
-			{#if isRepost}
+			{#if repostProfile}
 				<div class="z-10 flex w-fit items-center gap-1">
 					<Repeat2 class="h-4 w-4 rotate-180" />
-					<span class="text-sm">Reposted</span>
+					<span class="text-lg">{'Reposted by ' + repostProfile.displayName}</span>
+					<br />
+					<span class="text-sm text-text-muted">@{repostProfile.handle}</span>
 				</div>
 			{/if}
 
