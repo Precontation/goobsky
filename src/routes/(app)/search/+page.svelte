@@ -18,5 +18,5 @@
 {:else}
 	<NoteElement title={`Search results for: "${query}"`} />
 
-	<Feed feedType="search" {query} />
+	<Feed feedType="search" feedData={query} />
 {/if}

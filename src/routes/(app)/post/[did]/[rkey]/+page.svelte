@@ -73,7 +73,7 @@
 <div class="flex gap-2 border-b border-border p-4">
 	<Button.Root
 		onclick={() => history.back()}
-		class="h-fit w-fit items-center  rounded-full hover:bg-hover"
+		class="h-fit w-fit cursor-pointer items-center rounded-full hover:bg-hover"
 	>
 		<ChevronLeft size="30" />
 	</Button.Root>
