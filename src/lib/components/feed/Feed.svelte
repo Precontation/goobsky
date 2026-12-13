@@ -7,6 +7,7 @@
 	import { PREFERRED_LANGUAGES } from '$lib/config';
 	import {
 		AppBskyFeedDefs,
+		AppBskyFeedGetAuthorFeed,
 		AppBskyFeedPost,
 		type Agent,
 		type AppBskyFeedGetFeed,
@@ -26,9 +27,9 @@
 		cursor?: string;
 	};
 
-	type FeedType = 'public' | 'discover' | 'following' | 'saved' | 'search';
+	type FeedType = 'public' | 'discover' | 'following' | 'saved' | 'search' | 'profile';
 
-	let { feedType, query }: { feedType: FeedType; query?: string | null } = $props();
+	let { feedType, feedData: query }: { feedType: FeedType; feedData?: string | null } = $props();
 
 	// Allow null and undefined here because undefined = loading and null = no results
 	let loadedFeed = $state<LoadedFeed | null>();
@@ -272,6 +273,45 @@
 		return feedToLoad;
 	};
 
+	// Loads the most recent posts from a user
+	const loadProfile = async (did: string, signal: AbortSignal): Promise<LoadedFeed | null> => {
+		const feedToLoad: LoadedFeed = {
+			items: [],
+			cursor: undefined
+		};
+
+		// Since logged out, just fetch it
+		const url = new URL('https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed');
+		url.searchParams.set('actor', did);
+
+		try {
+			const response = await fetch(url, {
+				method: 'GET',
+				signal: signal
+			});
+
+			if (!response.ok) {
+				// If something fails in the fetch, return the default LoadedFeed containing nothing.
+				return feedToLoad;
+			}
+
+			// When searching, there's a different data type. Handle that correctly
+			// Get the response from the feed
+			const json: AppBskyFeedGetAuthorFeed.OutputSchema = await response.json();
+			feedToLoad.items = json.feed;
+			feedToLoad.cursor = json.cursor;
+			// If needed, json.hitsTotal is also available.
+		} catch (error: any) {
+			// It could just be that the controller was aborted, but it doesn't matter in this case so no need to check
+			return null;
+
+			// Something failed D:
+			// console.error(`Error while fetching: ${error.message}`);
+		}
+
+		return feedToLoad;
+	};
+
 	$effect(() => {
 		// On effect call, that means new search, so reset the loaded feed to show the loading spinner again
 		loadedFeed = undefined;
@@ -298,6 +338,10 @@
 					if (!query) break;
 					loadedFeed = await loadSearchResults(query, controller.signal, bskyAgent);
 					break;
+				case 'profile':
+					if (!query) break;
+					loadedFeed = await loadProfile(query, controller.signal);
+					break;
 				default:
 					console.error('Invalid feed type!');
 					break;
@@ -311,15 +355,28 @@
 			controller.abort();
 		};
 	});
+
+	const getFeedItemKey = (item: AppBskyFeedDefs.FeedViewPost): string => {
+		if (AppBskyFeedDefs.isReasonRepost(item.reason)) {
+			return item.reason.uri || item.post.uri;
+		}
+
+		if (AppBskyFeedDefs.isReasonPin(item.reason)) {
+			return item.post.uri + '-pinned';
+		}
+
+		return item.post.uri;
+	};
 </script>
 
 {#if loadedFeed !== undefined}
 	{#if loadedFeed !== null}
 		{#if loadedFeed.items.length > 0}
-			{#each loadedFeed.items as item (item.post.uri)}
+			{#each loadedFeed.items as item (getFeedItemKey(item))}
 				{#if AppBskyFeedPost.isRecord(item.post.record)}
 					<Post
 						post={item.post}
+						isRepost={AppBskyFeedDefs.isReasonRepost(item.reason)}
 						hasBottomBorder={true}
 						isClickable={true}
 						threadLine="none"

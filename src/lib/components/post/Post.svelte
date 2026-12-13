@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { Bot, Reply } from '@lucide/svelte';
+	import { Bot, Repeat2, Reply } from '@lucide/svelte';
 
-	import type { AppBskyFeedDefs, AppBskyRichtextFacet } from '@atproto/api';
+	import { AppBskyFeedDefs, type AppBskyRichtextFacet } from '@atproto/api';
 	import { Button } from 'bits-ui';
 	import ToolTip from '../ui/ToolTip.svelte';
 	import PostContent from './PostContent.svelte';
@@ -11,6 +11,7 @@
 
 	let {
 		post,
+		isRepost,
 		hasBottomBorder,
 		isClickable,
 		replyText,
@@ -18,6 +19,7 @@
 		isMainInThread = false
 	}: {
 		post: AppBskyFeedDefs.PostView;
+		isRepost: boolean;
 		hasBottomBorder: boolean; // If this is false it's probably a quote post where you don't want a bottom border.
 		isClickable: boolean; // If this is true then it's most likely in the feed. If it's false then it probably is already on the post page
 		replyText: string | undefined; // Renders the reply text, or it's not a reply if undefined
@@ -62,10 +64,12 @@
 		</div>
 		<div class="flex flex-col gap-1 {isMainInThread ? 'pt-post' : 'py-post'}">
 			<div class="z-10 flex w-fit items-center gap-1">
-				<span class="font-bold">{post.author.displayName ?? 'Unknown user'}</span>
-				{#if !isMainInThread}
-					<span class="text-xs text-text-muted">@{post.author.handle ?? 'Unknown handle'}</span>
-				{/if}
+				<a href={resolve('/(app)/profile/[did]', { did: post.author.did })} class="cursor-pointer">
+					<span class="font-bold">{post.author.displayName ?? 'Unknown user'}</span>
+					{#if !isMainInThread}
+						<span class="text-xs text-text-muted">@{post.author.handle ?? 'Unknown handle'}</span>
+					{/if}
+				</a>
 				{#if post.author.labels?.some((label) => label.val === 'bot') ?? false}
 					<ToolTip
 						trigger={Bot}
@@ -76,13 +80,24 @@
 			</div>
 
 			{#if isMainInThread}
-				<span class="text-sm text-text-muted">@{post.author.handle ?? 'Unknown handle'}</span>
+				<a
+					href={resolve('/(app)/profile/[did]', { did: post.author.did })}
+					class="cursor-pointer text-sm text-text-muted"
+					>@{post.author.handle ?? 'Unknown handle'}</a
+				>
 			{/if}
 
 			{#if replyText !== undefined}
-				<div class="z-10 flex w-fit gap-1">
+				<div class="z-10 flex w-fit items-center gap-1">
 					<Reply class="h-4 w-4 rotate-180" />
 					<span class="text-xs">{replyText || 'Is a reply'}</span>
+				</div>
+			{/if}
+
+			{#if isRepost}
+				<div class="z-10 flex w-fit items-center gap-1">
+					<Repeat2 class="h-4 w-4 rotate-180" />
+					<span class="text-sm">Reposted</span>
 				</div>
 			{/if}
 
