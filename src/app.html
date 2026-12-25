@@ -19,6 +19,12 @@
 
 			document.documentElement.dataset.theme = theme;
 
+			// Apply custom primary (accent) color if saved
+			const customPrimary = localStorage.getItem('accentHex');
+			if (customPrimary) {
+				document.documentElement.style.setProperty('--theme-primary', customPrimary);
+			}
+
 			// Load the rest
 			document.documentElement.dataset.roundness = localStorage.getItem('roundness') ?? 'square';
 			document.documentElement.dataset.postPadding =

@@ -1,22 +1,31 @@
 <script lang="ts">
 	import FullPageSpinner from '$lib/components/ui/FullPageSpinner.svelte';
 	import SettingsRadioGroup from '$lib/components/ui/SettingsRadioGroup.svelte';
+	import { RotateCcw } from '@lucide/svelte';
+
 	import { onMount } from 'svelte';
 
 	let theme = $state('dark');
+
+	const defaultHex = '#417025';
+	let accentHex = $state(defaultHex);
+
 	let roundness = $state('square');
 	let postPadding = $state('normal');
 	let font = $state('theme');
 	let fontSize = $state('normal');
+
 	let loading = $state(true);
 
 	// Load stored user settings when the component mounts in the browser
+	// If not found it just sets it to itself aka defaults
 	onMount(() => {
-		theme = localStorage.getItem('theme') ?? 'dark';
-		roundness = localStorage.getItem('roundness') ?? 'square';
-		postPadding = localStorage.getItem('postPadding') ?? 'normal';
-		font = localStorage.getItem('font') ?? 'theme';
-		fontSize = localStorage.getItem('fontSize') ?? 'normal';
+		theme = localStorage.getItem('theme') ?? theme;
+		accentHex = localStorage.getItem('accentHex') ?? defaultHex;
+		roundness = localStorage.getItem('roundness') ?? roundness;
+		postPadding = localStorage.getItem('postPadding') ?? postPadding;
+		font = localStorage.getItem('font') ?? font;
+		fontSize = localStorage.getItem('fontSize') ?? fontSize;
 		loading = false;
 	});
 
@@ -32,6 +41,13 @@
 				: theme;
 
 		document.documentElement.dataset.theme = themeToSet;
+	});
+
+	$effect(() => {
+		if (loading) return;
+		localStorage.setItem('accentHex', accentHex);
+
+		document.documentElement.style.setProperty('--theme-primary', accentHex);
 	});
 
 	$effect(() => {
@@ -68,22 +84,34 @@
 {:else}
 	<div class="mb-4 flex w-full flex-col gap-2 border-b border-border px-8 pb-4">
 		<h2>Theme</h2>
-		<SettingsRadioGroup
-			items={[
-				{ name: 'Light', value: 'light' },
-				{ name: 'Dark', value: 'dark' },
-				{ name: 'System', value: 'system' }
-			]}
-			bind:value={theme}
-			name="theme"
-		/>
+		<div class="flex">
+			<SettingsRadioGroup
+				items={[
+					{ name: 'Light', value: 'light' },
+					{ name: 'Dark', value: 'dark' },
+					{ name: 'System', value: 'system' }
+				]}
+				bind:value={theme}
+				name="theme"
+			/>
+		</div>
 	</div>
 
-	<!-- TODO: color scheme picker -->
-	<!-- <div class="mb-4 flex flex-col gap-2 border-b border-border pb-4 px-8">
-		<h2>Color scheme</h2>
-		<input type="color" />
-	</div> -->
+	<div class="mb-4 flex flex-col gap-2 border-b border-border px-8 pb-4">
+		<h2>Color Scheme</h2>
+		<div class="flex gap-4">
+			<input type="color" bind:value={accentHex} />
+			{#if accentHex != defaultHex}
+				<button
+					class="cursor-pointer"
+					onclick={() => {
+						accentHex = defaultHex;
+					}}
+					><RotateCcw />
+				</button>
+			{/if}
+		</div>
+	</div>
 
 	<div class="mb-4 flex w-full max-w-full flex-col gap-2 border-b border-border px-8 pb-4">
 		<h2>Roundness</h2>
