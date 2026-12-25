@@ -131,7 +131,7 @@
 	<div class="mb-4 flex w-full flex-col gap-2 border-b border-border px-8 pb-4">
 		<div>
 			<h2>Post Padding</h2>
-			<span>The spacing around the actual post</span>
+			<span class="text-text-muted">The spacing around the actual post</span>
 		</div>
 		<SettingsRadioGroup
 			items={[
