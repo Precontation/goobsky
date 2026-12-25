@@ -1,5 +1,6 @@
 <script>
 	import Icon from '$lib/assets/branding/Icon.svelte';
+	import { getBskyAuthState } from '$lib/state/auth.svelte';
 	import { Bookmark, HatGlasses, House, Settings } from '@lucide/svelte';
 	import NavigatorButton from './NavigatorButton.svelte';
 	import PostButton from './PostButton.svelte';
@@ -14,7 +15,9 @@
 	<NavigatorButton href="/saved" name="Saved"><Bookmark /></NavigatorButton>
 	<NavigatorButton href="/settings" name="Settings"><Settings /></NavigatorButton>
 
-	<PostButton />
+	{#if getBskyAuthState() === 'authenticated'}
+		<PostButton />
+	{/if}
 </nav>
 
 <style>

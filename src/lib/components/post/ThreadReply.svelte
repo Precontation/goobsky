@@ -21,6 +21,7 @@
 	hasBottomBorder={true}
 	isClickable={true}
 	{replyText}
+	repostProfile={undefined}
 	threadLine={depth <= maxDepth
 		? replies.length > 0
 			? 'both'

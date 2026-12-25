@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getBskyAuthState } from '$lib/state/auth.svelte';
 	import { Button } from 'bits-ui';
 	import type { Component } from 'svelte';
 
@@ -68,7 +69,7 @@
 	<div class="stat">
 		{#if toggleable && toggled !== null}
 			<Button.Root
-				class="flex cursor-pointer gap-1 hover:text-primary"
+				class={`flex gap-1 ${getBskyAuthState() === 'authenticated' ? 'cursor-pointer hover:text-primary' : ''}`}
 				onclick={toggleInteraction}
 				disabled={isToggling}
 				aria-pressed={toggled}
