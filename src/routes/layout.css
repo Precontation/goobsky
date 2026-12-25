@@ -53,7 +53,7 @@
 	--theme-surface: #f5f5f5;
 	--theme-surface-hover: #e8e8e8;
 	--theme-primary: var(--color-sugar-cane-700);
-	--theme-info-background: color-mix(in oklch, var(--theme-primary) 25%, var(--theme-background));
+	--theme-info-background: color-mix(in oklch, var(--theme-primary) 50%, var(--theme-background));
 	--theme-primary-hover: color-mix(in srgb, var(--theme-primary) 85%, black);
 	--theme-text: #111111;
 	--theme-text-muted: #666666;
@@ -74,7 +74,7 @@
 	--theme-surface: #121212;
 	--theme-surface-hover: #252528;
 	--theme-primary: var(--color-sugar-cane-400);
-	--theme-info-background: color-mix(in oklch, var(--theme-primary) 25%, var(--theme-background));
+	--theme-info-background: color-mix(in oklch, var(--theme-primary) 50%, var(--theme-background));
 	--theme-primary-hover: color-mix(in srgb, var(--theme-primary) 85%, white);
 	--theme-text: #f5f5f5;
 	--theme-text-muted: #999999;
