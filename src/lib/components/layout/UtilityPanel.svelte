@@ -1,13 +1,24 @@
-<!-- TODO: this should be handled by +page.svelte, not an always-there thing -->
-<script>
+<script lang="ts">
 	import { Search } from '@lucide/svelte';
+
+	let searchInput = $state<HTMLInputElement>();
+
+	function handleKeydown(event: KeyboardEvent) {
+		// Get ctrl-k or cmnd-k to highlight searchbar
+		if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+			event.preventDefault();
+			searchInput?.focus();
+		}
+	}
 </script>
+
+<svelte:window onkeydown={handleKeydown} />
 
 <aside>
 	<form action="/search">
 		<label class="search-container">
 			<Search class="shrink-0" />
-			<input name="q" placeholder="Search" class="w-full" />
+			<input bind:this={searchInput} name="q" placeholder="Search" class="w-full" />
 		</label>
 	</form>
 </aside>
