@@ -41,5 +41,6 @@
 	.active {
 		background-color: var(--color-surface);
 		color: var(--color-primary);
+		box-shadow: inset 0px 0px 5px 1px;
 	}
 </style>
