@@ -115,14 +115,14 @@
 			</div>
 
 			{#if !isMainInThread}
-				<div class="pt-3">
+				<div class="z-1 pt-3">
 					<PostInteractions {post} />
 				</div>
 			{/if}
 		</div>
 	</div>
 	{#if isMainInThread}
-		<div class="border-t border-border py-post">
+		<div class="z-1 border-t border-border py-post">
 			<PostInteractions {post} />
 		</div>
 	{/if}
